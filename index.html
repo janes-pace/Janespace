@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Janes pace</title>
+<meta name="claude:search" content="Janes pace gallery and curatorial project website. The home page is a plain list of exhibition titles, artists and dates with the newest first. A contact email is at the bottom of every page. White background, black Arial text in one size with italic exhibition titles, red logo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;padding:24px max(4vw,16px) 48px;background:#fff;color:#000;font:16px/1.5 Arial,Helvetica,sans-serif}
+a{color:inherit}
+header{margin-bottom:48px}
+header a{display:inline-block}
+header img{display:block;width:240px;max-width:60vw;height:auto}
+h1,h2{font-size:inherit;margin:0}
+h1,h2{font-style:italic}h2{font-weight:normal}
+p{margin:0 0 1em;max-width:640px}
+.show{margin-bottom:24px}.show p{margin:2px 0 0}
+.show a{text-decoration:none}.show a:hover{text-decoration:underline}
+figure{margin:0 0 40px;max-width:800px}figure img{display:block;max-width:100%;height:auto}
+.blank{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;background:#e6e6e6;color:#555}
+figcaption{margin-top:10px;max-width:640px}
+footer{margin-top:56px}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <a href="#home"><img src="logo.png" width="800" height="221" alt="Janes pace, home"></a>
+</header>
+
+<main>
+<section id="page-home"></section>
+<section id="page-exhibition" hidden></section>
+</main>
+
+<footer>
+  <p><a href="mailto:paceofjane@gmail.com">paceofjane@gmail.com</a></p>
+</footer>
+
+<script>
+{
+/* EDIT YOUR EXHIBITIONS HERE.
+   Dates are year-month-day. The list sorts itself, newest first.
+   A title becomes a link once its works list has photos in it.
+   Add photos to works like this: works:[{src:"photo.jpg",text:"Artist, Title, year. Description."}]
+   To show different wording for the dates, add dates:"..." */
+const shows=[
+ {id:"ornament-and-crime",title:"Ornament and Crime",artists:"Theo Mackenzie",start:"2026-12-13",end:"2027-01-03",works:[]},
+ {id:"noahs-ark",title:"Noah’s Ark",artists:"Miriam Aston",start:"2026-11-22",end:"2026-12-04",works:[]},
+ {id:"inaugural-chocolate-fountain-and-painting",title:"Inaugural Chocolate Fountain and Painting",artists:"Giulia Ley",start:"2026-11-08",end:"2026-11-15",works:[]}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
+const fmt=(d,y)=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',...(y&&{year:'numeric'})});
+const dates=s=>{if(s.dates)return esc(s.dates);const a=day(s.start),b=day(s.end);return fmt(a,a.getFullYear()!==b.getFullYear())+' to '+fmt(b,true)};
+
+$('page-home').innerHTML=shows.sort((a,b)=>day(b.start)-day(a.start)).map(s=>`<div class="show"><h2>${s.works.length?`<a href="#${esc(s.id)}">${esc(s.title)}</a>`:esc(s.title)}</h2><p>${esc(s.artists)}<br>${dates(s)}</p></div>`).join('');
+
+const go=()=>{
+  const h=location.hash.slice(1),s=shows.find(x=>x.id===h&&x.works.length);
+  const id=s?'exhibition':'home';
+  if(s)$('page-exhibition').innerHTML=`<h1>${esc(s.title)}</h1><p>${esc(s.artists)}<br>${dates(s)}</p>`+
+    s.works.map((w,i)=>`<figure>${w.src?`<img src="${esc(w.src)}" alt="${esc(w.text)}">`:`<div class="blank">Image ${i+1}</div>`}<figcaption>${esc(w.text)}</figcaption></figure>`).join('')+
+    '<p><a href="#home">Back to all exhibitions</a></p>';
+  document.querySelectorAll('main>section').forEach(p=>p.hidden=p.id!=='page-'+id);
+  scrollTo(0,0);
+};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
